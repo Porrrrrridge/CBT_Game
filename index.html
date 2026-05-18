@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>社交反刍 - 像素剧情游戏</title>
+    <!-- 引入基础像素风格中文字体（使用常见字体组合模拟像素感） -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+        <div id="game-container">
+            <!-- 移动端横屏提示 -->
+            <div id="landscape-prompt">🔄 建议横屏体验以获得最佳效果</div>
+
+            <!-- 界面 1: 开始界面 -->
+        <div id="start-screen" class="screen active">
+            <!-- 梦境氛围背景与粒子 -->
+            <div class="start-bg-glow"></div>
+            <div id="start-particles" class="mode-particles"></div>
+            
+            <div class="title-container">
+                <h1 class="game-title">不要反复想啦</h1>
+                <p class="game-subtitle">- 社交反刍模拟器 -</p>
+            </div>
+            
+            <button id="start-btn" class="pixel-btn start-game-btn">开始这一晚</button>
+            
+            <!-- 音效占位 -->
+            <audio id="sfx-start-click"><source src="" type="audio/mpeg"></audio>
+            <audio id="sfx-dream-transition"><source src="" type="audio/mpeg"></audio>
+        </div>
+
+        <!-- 界面 2: 场景1 - 温馨卧室 -->
+        <div id="scene-1" class="screen">
+            <!-- 场景背景元素 -->
+            <div class="bedroom-bg">
+                <!-- 天花板吊灯 -->
+                <div class="ceiling-light"><div class="ceiling-glow"></div></div>
+                
+                <!-- 墙面与窗户 -->
+                <div class="window">
+                    <div class="window-stars"></div>
+                    <!-- 移除了闪烁的条纹(雨滴)特效 -->
+                    <div class="curtain curtain-left"></div>
+                    <div class="curtain curtain-right"></div>
+                </div>
+                <div class="door"></div>
+                <div class="wall-clock"></div>
+                <div class="poster poster-1"></div>
+                <div class="poster poster-2"></div>
+                <div class="calendar"></div>
+                <div class="wall-notes"></div>
+                
+                <!-- 地面 -->
+                <div class="rug"></div>
+                <div class="books-on-floor"></div>
+                <div class="backpack"></div>
+                <div class="slippers"></div>
+                
+                <!-- 床铺 -->
+                <div class="bed">
+                    <div class="pillow messy"></div>
+                    <div class="blanket messy-blanket"></div>
+                </div>
+                
+                <!-- 书桌与杂物 -->
+                <div class="desk">
+                    <div class="lamp"><div class="lamp-glow"></div></div>
+                    <div class="computer-screen"><div class="screen-glow"></div></div>
+                    <div class="plant"></div>
+                    <div class="coffee-cup"></div>
+                    <div class="desk-clutter notebook"></div>
+                    <div class="desk-clutter takeout-bag"></div>
+                    <div class="desk-clutter pill-box"></div>
+                    <div class="desk-clutter headphones"></div>
+                    <div class="phone" id="phone-item">
+                        <div class="phone-glow"></div>
+                        <div class="phone-screen-flash"></div>
+                        <div class="phone-unread-dot"></div>
+                        <div class="phone-message-echo" id="phone-message-echo">
+                            导师：<br>有些地方我有点担心。
+                        </div>
+                        <div id="phone-tutorial-bubble" class="phone-tutorial-bubble">去看看手机吧。</div>
+                    </div>
+                </div>
+                
+                <!-- 环境光与粒子 -->
+                <div class="room-vignette"></div>
+                <div id="room-particles"></div>
+            </div>
+            
+            <!-- 环境音效占位 -->
+            <audio id="ambient-ac" loop volume="0.1"><source src="" type="audio/mpeg"></audio>
+            <audio id="ambient-rain" loop volume="0.05"><source src="" type="audio/mpeg"></audio>
+            
+            <!-- 新手引导 UI -->
+            <div id="tutorial-overlay" class="tutorial-overlay hidden">
+                <div id="tutorial-move" class="tutorial-text">使用 A / D 或 ← / → 移动</div>
+                <div id="tutorial-interact" class="tutorial-text">靠近物品后按 E 互动</div>
+            </div>
+        </div>
+
+        <!-- 界面 2.5: 聊天模式选择界面 (进入办公室前) -->
+        <div id="mode-select-screen" class="screen">
+            <!-- 背景特效 -->
+            <div id="mode-particles" class="mode-particles"></div>
+            <div class="mode-bg-light"></div>
+            
+            <div class="mode-content-wrapper emotional-layout">
+                <div class="mode-intro-text staggered-item">
+                    有些话，<br>总会在安静的时候反复想起。
+                </div>
+
+                <!-- 导师风格区域 -->
+                <div class="mode-section staggered-item">
+                    <h2 class="mode-section-title soft-title">在你的印象里，<br>导师平时更像怎样和你交流？</h2>
+                    <div class="style-cards-container">
+                        <div class="style-card active" data-style="strict">
+                            <div class="card-glow"></div>
+                            <div class="style-desc">回复总是很简短，很难看出真实想法。</div>
+                        </div>
+                        <div class="style-card" data-style="neutral">
+                            <div class="card-glow"></div>
+                            <div class="style-desc">说话认真严肃，会让我担心自己哪里没做好。</div>
+                        </div>
+                        <div class="style-card" data-style="busy">
+                            <div class="card-glow"></div>
+                            <div class="style-desc">经常很忙，有时候会隔很久才回复。</div>
+                        </div>
+                        <div class="style-card" data-style="gentle">
+                            <div class="card-glow"></div>
+                            <div class="style-desc">其实挺温和，但我还是会忍不住多想。</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 话题模式区域 -->
+                <div class="mode-section staggered-item">
+                    <h2 class="mode-section-title soft-title">你现在反复回想的是哪种场景？</h2>
+                    <div class="mode-options-container">
+                        <div class="new-mode-card active" data-mode="preset">
+                            <div class="card-glow"></div>
+                            <div class="mode-text-content">
+                                <p class="mode-desc">想下次该和导师说些什么</p>
+                                <div class="mode-tag">【预设话题模式】</div>
+                            </div>
+                        </div>
+                        <div class="new-mode-card" data-mode="custom">
+                            <div class="card-glow"></div>
+                            <div class="mode-text-content">
+                                <p class="mode-desc">有其他一直放不下的场景</p>
+                                <div class="mode-tag">【自定义话题模式】</div>
+                            </div>
+                        </div>
+                        <div class="new-mode-card" data-mode="continue_chat">
+                            <div class="card-glow"></div>
+                            <div class="mode-text-content">
+                                <p class="mode-desc">从一段聊天记录继续想下去</p>
+                                <div class="mode-tag">【聊天记录续写模式】</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 底部确认区域 -->
+                <div class="mode-actions-area staggered-item">
+                    <button id="start-thought-btn" class="pixel-btn main-thought-btn">开始浮想与导师的聊天...</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 界面 2.6: 自定义话题输入界面 -->
+        <div id="custom-topic-screen" class="screen">
+            <!-- 背景特效 -->
+            <div id="custom-particles" class="mode-particles"></div>
+            <div class="mode-bg-light"></div>
+            
+            <div class="mode-content-wrapper" style="align-items: center; max-width: 700px;">
+                <h2 class="mode-section-title" style="font-size: 2rem;">你想从什么话题开始？</h2>
+                <p class="subtitle" style="margin-bottom: 30px; color: #a4b0be;">（也许是一句你已经反复想了很久的话...）</p>
+                
+                <div class="pixel-input-panel staggered-item">
+                    <textarea id="custom-topic-input" class="pixel-input-area" placeholder="例如：老师，我想换个毕业课题..."></textarea>
+                </div>
+                
+                <div class="input-actions staggered-item" style="display: flex; flex-direction: column; align-items: center; gap: 20px; width: 100%;">
+                    <button id="confirm-custom-topic-btn" class="pixel-btn mode-action-btn primary-action">深呼吸，开始对话</button>
+                    <button id="back-to-mode-btn" class="pixel-btn mode-action-btn secondary-action">返回</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 界面 2.6: 聊天续写免责声明界面 -->
+        <div id="disclaimer-screen" class="screen">
+            <div style="max-width: 600px; padding: 40px; background: rgba(0, 0, 0, 0.7); border: 2px solid #555; border-radius: 12px; text-align: center; z-index: 50;">
+                <h2 class="title" style="font-size: 2rem; margin-bottom: 20px; color: #f1c40f;">温馨提示</h2>
+                <div style="font-size: 1.2rem; line-height: 1.8; color: #eee; text-align: left; margin-bottom: 30px;">
+                    <p>在开始之前，请了解：</p>
+                    <ul style="margin-top: 10px; padding-left: 20px;">
+                        <li style="margin-bottom: 10px;">1. 本游戏生成内容仅用于剧情模拟；</li>
+                        <li style="margin-bottom: 10px;">2. AI 无法真实判断他人想法，请勿完全代入；</li>
+                        <li style="margin-bottom: 10px;">3. CBT 分析报告仅供参考，不构成专业心理建议；</li>
+                        <li style="margin-bottom: 10px;">4. 如果输入真实聊天记录，请避免包含任何隐私信息。</li>
+                    </ul>
+                </div>
+                <button id="accept-disclaimer-btn" class="pixel-btn" style="border-color: #f1c40f; color: #f1c40f;">我知道了</button>
+            </div>
+        </div>
+
+        <!-- 界面 2.7: 聊天记录续写输入界面 -->
+        <div id="continue-chat-screen" class="screen">
+            <!-- 背景特效 -->
+            <div id="continue-particles" class="mode-particles"></div>
+            <div class="mode-bg-light"></div>
+            
+            <div class="mode-content-wrapper" style="align-items: center; max-width: 700px;">
+                <h2 class="mode-section-title" style="font-size: 2rem;">让对话从这里继续吧。</h2>
+                <p class="subtitle" style="margin-bottom: 20px; color: #a4b0be;">（输入一段真实或想象中的聊天记录）</p>
+                
+                <div class="format-hint-card staggered-item">
+                    <span style="color: #747d8c;">格式提示：</span><br>
+                    <span style="color: #dcdde1;">导师：论文我刚看完，之后我们再聊聊吧。</span><br>
+                    <span style="color: #2ed573;">我：好的老师……</span>
+                </div>
+                
+                <div class="pixel-input-panel staggered-item" style="height: 250px;">
+                    <textarea id="continue-chat-input" class="pixel-input-area" placeholder="导师：...&#10;我：..."></textarea>
+                </div>
+                
+                <div class="input-actions staggered-item" style="display: flex; flex-direction: column; align-items: center; gap: 20px; width: 100%;">
+                    <button id="confirm-continue-chat-btn" class="pixel-btn mode-action-btn primary-action">深呼吸，开始对话</button>
+                    <button id="back-to-mode-btn-2" class="pixel-btn mode-action-btn secondary-action">返回</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 界面 3: 场景2 - 导师办公室 -->
+        <div id="scene-2" class="screen">
+            <div class="office-bg">
+                <div class="office-ceiling-light"></div>
+                <div class="office-window"><div class="window-stars"></div></div>
+                <div class="whiteboard"></div>
+                <div class="framed-cert"></div>
+                <div class="office-door"></div>
+                <div class="filing-cabinet"></div>
+                <div class="water-cooler"></div>
+                <div class="bookshelf"></div>
+                <div class="trash-can"></div>
+                <div class="office-desk">
+                    <div class="paper-stack"></div>
+                    <div class="computer"></div>
+                    <div class="office-coffee-cup"></div>
+                </div>
+                <div id="mentor-npc" class="mentor-npc">
+                    <div class="mentor-head"></div>
+                    <div class="mentor-body"></div>
+                </div>
+            </div>
+            
+            <!-- 场景 2 新手引导 UI -->
+            <div id="tutorial-overlay-scene2" class="tutorial-overlay hidden">
+                <div id="tutorial-mentor-desk" class="tutorial-text">去导师办公桌找他聊聊吧。</div>
+                <div id="tutorial-leave-door" class="tutorial-text">走到门口来离开办公室。</div>
+                <div id="tutorial-chat-more" class="tutorial-text">或者，你还想聊聊吗？</div>
+            </div>
+        </div>
+
+        <!-- 界面 4: 结算页面 -->
+        <div id="end-screen" class="screen">
+            <!-- 星空湖面场景背景 -->
+            <div class="starry-lake-bg">
+                <div class="starry-sky"></div>
+                <div class="lake-surface">
+                    <div class="lake-reflection"></div>
+                    <div class="lake-ripples"></div>
+                </div>
+                <div id="lake-particles" class="lake-particles"></div>
+            </div>
+            
+            <div id="view-report-container" class="lake-btn-container hidden">
+                <div class="lake-btn-reflection">整理情绪，面对刚刚的想法</div>
+                <div class="lake-btn-ripples"></div>
+                <button id="view-report-btn" class="lake-floating-btn">整理情绪，面对刚刚的想法</button>
+            </div>
+
+            <div id="report-wrapper" class="report-wrapper hidden">
+                <div id="summary-container" class="summary-container lake-style">
+                    <!-- 会话记录将在这里渲染 -->
+                </div>
+                <div id="restart-btn-container" class="lake-btn-container lake-btn-appear relative-layout">
+                    <div class="lake-btn-reflection">开始新的一天</div>
+                    <div class="lake-btn-ripples"></div>
+                    <button id="restart-btn" class="lake-floating-btn">开始新的一天</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 共享的 UI 和角色层 -->
+        <div id="shared-elements" class="hidden">
+            <!-- 移动端触屏按键 -->
+            <div id="mobile-controls" class="hidden">
+                <div class="mob-dir-btns">
+                    <button id="mob-btn-left" class="mob-btn">◀</button>
+                    <button id="mob-btn-right" class="mob-btn">▶</button>
+                </div>
+                <button id="mob-btn-interact" class="mob-btn">E 互动</button>
+            </div>
+
+            <!-- 考虑时间计时器 UI -->
+            <div id="think-timer-ui" class="think-timer-ui hidden">
+                <div class="timer-title">你已考虑的时间</div>
+                <div id="timer-value" class="timer-value">00:00</div>
+                <!-- 开发者测试工具：时间控制按钮 -->
+                <div class="timer-debug-controls">
+                    <button id="timer-minus-btn" class="pixel-btn debug-btn" title="测试：减1分钟">-1m</button>
+                    <button id="timer-plus-btn" class="pixel-btn debug-btn" title="测试：加1分钟">+1m</button>
+                </div>
+            </div>
+
+            <!-- 交互提示 -->
+            <div id="interact-tooltip" class="tooltip hidden">按 E 互动</div>
+
+            <!-- 手机遮罩层 -->
+            <div id="phone-overlay" class="hidden"></div>
+            
+            <!-- 手机聊天界面 UI -->
+            <div id="phone-ui" class="phone-ui hidden">
+                <div class="phone-bezel">
+                    <div class="phone-status-bar">
+                        <span class="status-time">23:48</span>
+                        <span class="status-icons">📶 🔋 100%</span>
+                    </div>
+                    
+                    <!-- 锁屏界面 -->
+                    <div id="phone-lock-screen" class="phone-view">
+                        <div class="lock-clock">23:48</div>
+                        <div class="lock-date">10月24日 星期四</div>
+                        <div class="notification-card" id="mentor-notification">
+                            <div class="notif-header">
+                                <span class="notif-app">💬 消息</span>
+                                <span class="notif-time">现在</span>
+                            </div>
+                            <div class="notif-title">导师</div>
+                            <div class="notif-body">论文我刚看完，<br>之后我们再聊聊吧。</div>
+                        </div>
+                    </div>
+
+                    <!-- 聊天界面 -->
+                    <div id="phone-chat-screen" class="phone-view hidden">
+                        <div class="chat-header">导师</div>
+                        <div class="chat-content">
+                            <div class="chat-date">23:48</div>
+                            <div class="chat-bubble mentor-bubble">论文我刚看完，<br>之后我们再聊聊吧。</div>
+                            <div class="chat-bubble player-bubble">好的老师……</div>
+                            <p class="inner-voice">（“再聊聊”这几个字，让人莫名有些不安。接下来该怎么回答呢？）</p>
+                        </div>
+                        <div class="phone-footer">
+                            <button id="start-chat-btn" class="pixel-btn primary-btn">继续与导师聊聊...</button>
+                            <button id="close-phone-btn" class="pixel-btn secondary-btn">先放下手机</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 玩家角色 -->
+            <div id="player" class="player">
+                <div class="player-inner">
+                    <div class="head"></div>
+                    <div class="body"></div>
+                    <div class="legs"></div>
+                </div>
+            </div>
+
+            <!-- 普通对话框 UI -->
+            <div id="dialogue-box" class="dialogue-box hidden">
+                <p id="dialogue-text"></p>
+                <span class="next-indicator">▼</span>
+            </div>
+
+            <!-- 减压互动面板 -->
+            <div id="stress-relief-panel" class="stress-relief-panel hidden">
+                <button class="stress-btn" data-action="flower" title="送花 (冷却5秒)">🌸</button>
+                <button class="stress-btn" data-action="egg" title="丢鸡蛋 (冷却5秒)">🥚</button>
+                <button class="stress-btn" data-action="punch" title="重拳出击 (冷却5秒)">🥊</button>
+                <div class="cooldown-bar"><div id="cooldown-progress"></div></div>
+            </div>
+
+            <!-- NPC 分支对话框 UI (VN Style) -->
+            <div id="npc-dialogue-ui" class="vn-dialogue-ui hidden">
+                <button id="close-npc-dialogue-btn" class="vn-close-btn">X</button>
+                <div class="vn-speaker">
+                    <div id="mentor-avatar" class="vn-avatar"></div>
+                    <div class="vn-name">导师</div>
+                </div>
+                <div class="vn-content">
+                    <div id="npc-speech-text" class="vn-text"></div>
+                    
+                    <div id="player-response-area" class="vn-response-area">
+                        <!-- 心情选择浮层 -->
+                        <div id="mood-selector" class="vn-mood-overlay hidden">
+                            <h3 class="vn-mood-title">* 此刻你的心情是...</h3>
+                            <div class="vn-mood-options">
+                                <button class="vn-mood-btn" data-mood="放松">放松</button>
+                                <button class="vn-mood-btn" data-mood="有点紧张">有点紧张</button>
+                                <button class="vn-mood-btn" data-mood="焦虑">焦虑</button>
+                                <button class="vn-mood-btn" data-mood="非常焦虑">非常焦虑</button>
+                            </div>
+                        </div>
+
+                        <!-- 玩家选项 -->
+                        <ul id="player-options-list" class="vn-options-grid">
+                            <!-- 选项将由 JS 动态生成 -->
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 自定义回复弹出框 UI -->
+            <div id="custom-reply-modal" class="custom-modal hidden">
+                <div class="custom-modal-content">
+                    <h3 class="custom-modal-title">自定义回复</h3>
+                    <textarea id="custom-reply-textarea" class="custom-modal-input" placeholder="输入你想说的话..."></textarea>
+                    <div class="custom-modal-actions">
+                        <button id="send-custom-reply-btn" class="custom-modal-btn primary">发送</button>
+                        <button id="cancel-custom-reply-btn" class="custom-modal-btn">取消</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 通用选择弹出框 UI -->
+            <div id="generic-choice-modal" class="phone-ui hidden" style="height: auto; min-height: 150px; top: 40%; z-index: 80;">
+                <div class="phone-screen" style="background-color: #000; padding: 20px; border: 4px solid #fff; border-radius: 0;">
+                    <h3 id="generic-choice-title" style="color: #fff; margin-bottom: 20px; font-size: 1.5rem; text-align: center; text-shadow: 2px 2px 0 #333;">你要做什么？</h3>
+                    <div id="generic-choice-buttons" style="display: flex; gap: 15px; justify-content: center;">
+                        <!-- Buttons inserted by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 思维急停弹窗 -->
+            <div id="thought-stop-modal" class="thought-stop-modal hidden">
+                <div class="thought-stop-content">
+                    <h3 class="thought-stop-title">思维急停</h3>
+                    <p id="thought-stop-text" class="thought-stop-text"></p>
+                    <div class="thought-stop-actions">
+                        <button id="thought-stop-restart-btn" class="thought-stop-btn primary">🔄 重新开始这轮对话</button>
+                        <button id="thought-stop-continue-btn" class="thought-stop-btn">▶ 继续对话</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 引入游戏逻辑脚本 -->
+    <script src="game.js"></script>
+</body>
+</html>
